@@ -1,0 +1,398 @@
+<context>
+PROJECT: Real-Time Multiplayer Quiz Game Platform
+
+TECH STACK:
+Frontend:
+- Next.js 14+ (App Router)
+- TypeScript
+- Tailwind CSS
+- Shadcn UI
+- Framer Motion (animations)
+- Aceternity UI (advanced animations)
+- Docker containerization
+
+Backend:
+- Supabase (BaaS)
+- PostgreSQL Database
+- Supabase Realtime (WebSockets)
+- Supabase Auth
+- Supabase Storage (optional)
+
+PROJECT STRUCTURE:
+src/
+├── app/
+│   ├── page.tsx                 # Landing page with hero section
+│   ├── lobby/page.tsx           # Room selection/creation
+│   ├── room/[id]/page.tsx       # Active game room
+│   ├── leaderboard/page.tsx     # Global leaderboard
+│   └── layout.tsx
+├── components/
+│   ├── auth/
+│   │   ├── LoginForm.tsx
+│   │   └── SignupForm.tsx
+│   ├── game/
+│   │   ├── QuestionCard.tsx
+│   │   ├── Timer.tsx
+│   │   ├── PlayerList.tsx
+│   │   └── Leaderboard.tsx
+│   ├── room/
+│   │   ├── RoomCard.tsx
+│   │   ├── CreateRoomDialog.tsx
+│   │   └── JoinRoomDialog.tsx
+│   └── ui/                      # Shadcn components
+├── hooks/
+│   ├── useRealtime.ts
+│   ├── useAuth.ts
+│   └── useGame.ts
+├── lib/
+│   ├── supabase.ts              # Supabase client configuration
+│   └── utils.ts
+└── types/
+    └── index.ts
+
+SUPABASE DATABASE SCHEMA:
+
+Database: PostgreSQL (managed by Supabase)
+
+Collections:
+1. rooms_collection:
+   - roomCode (string, required, unique)
+   - roomName (string, required)
+   - hostId (string, required)
+   - status (string: 'waiting' | 'active' | 'finished')
+   - isPrivate (boolean, required)
+   - maxPlayers (integer, required)
+   - category (string, required)
+   - currentQuestionIndex (integer, default: 0)
+   - createdAt (datetime, required)
+
+2. questions_collection:
+   - roomId (string, required)
+   - question (string, required)
+   - options (string[], required, size: 4)
+   - correctAnswer (integer, required, 0-3)
+   - category (string, required)
+   - difficulty (string: 'easy' | 'medium' | 'hard')
+   - timeLimit (integer, required, seconds)
+   - questionOrder (integer, required)
+
+3. players_collection:
+   - userId (string, required)
+   - roomId (string, required)
+   - username (string, required)
+   - score (integer, required, default: 0)
+   - avatar (string, optional)
+   - isReady (boolean, required)
+   - isHost (boolean, required)
+   - answeredQuestions (string[], required)
+   - currentAnswer (integer, optional)
+   - answerTime (integer, optional)
+
+4. leaderboard_collection:
+   - userId (string, required, unique)
+   - username (string, required)
+   - totalGames (integer, required)
+   - totalWins (integer, required)
+   - totalScore (integer, required)
+   - winRate (float, required)
+   - achievements (string[], required)
+   - rank (string: 'bronze' | 'silver' | 'gold' | 'platinum')
+
+DOCKER CONFIGURATION:
+- Multi-stage Dockerfile (deps, builder, runner)
+- Standalone output for Next.js
+- Node 20 Alpine base image
+- Non-root user (nextjs:nodejs)
+- Port 3000 exposed
+- Health checks enabled
+- Docker Compose for orchestration
+
+ENVIRONMENT VARIABLES:
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_APPWRITE_DATABASE_ID=quiz_database
+NEXT_PUBLIC_APPWRITE_ROOMS_COLLECTION_ID=rooms_collection
+NEXT_PUBLIC_APPWRITE_QUESTIONS_COLLECTION_ID=questions_collection
+NEXT_PUBLIC_APPWRITE_PLAYERS_COLLECTION_ID=players_collection
+NEXT_PUBLIC_APPWRITE_LEADERBOARD_COLLECTION_ID=leaderboard_collection
+</context>
+
+<core_features>
+MUST IMPLEMENT:
+
+1. Real-Time Game Synchronization:
+   - Use Appwrite Realtime to subscribe to room updates
+   - Live player list with join/leave animations
+   - Synchronized question display for all players
+   - Real-time score updates with smooth animations
+   - Live leaderboard that updates instantly
+
+2. Room Management:
+   - Create public/private rooms with unique 6-digit codes
+   - Join room by code or browse public rooms
+   - Host controls (start game, kick players, end game)
+   - Room capacity limits (2-10 players)
+   - Category selection (General, Science, History, Sports, Entertainment)
+
+3. Quiz Game Logic:
+   - Timed questions (10-30 seconds per question)
+   - Multiple choice (4 options per question)
+   - Score calculation: (correctAnswer ? basePoints + timeBonus : 0)
+   - 10 questions per game
+   - Answer locking (can't change after submission)
+   - Automatic progression to next question
+
+4. Player Experience:
+   - Anonymous guest play or authenticated users
+   - Avatar selection/custom avatars
+   - Ready-up system before game starts
+   - Visual feedback for correct/wrong answers
+   - End-game statistics and winner announcement
+   - Option to play again or return to lobby
+
+5. Animations (Framer Motion + Aceternity UI):
+   - Smooth page transitions
+   - Question card flip animations
+   - Timer countdown with pulse effect when < 5 seconds
+   - Score increment animations
+   - Leaderboard position changes with slide animations
+   - Confetti effect for winner
+   - Player join/leave animations
+   - Button hover and tap effects
+
+6. UI/UX Requirements:
+   - Responsive design (mobile, tablet, desktop)
+   - Dark mode support
+   - Loading states for all async operations
+   - Error handling with toast notifications
+   - Gradient backgrounds (purple to blue theme)
+   - Glass morphism effects for cards
+   - Accessible (WCAG 2.1 AA compliant)
+
+7. Docker Setup:
+   - Production-ready Dockerfile with multi-stage build
+   - docker-compose.yml for easy deployment
+   - .dockerignore for optimization
+   - Health checks and restart policies
+   - Environment variable injection
+   - Optimized image size (< 150MB)
+</core_features>
+
+<coding_standards>
+FOLLOW THESE PATTERNS:
+
+TypeScript:
+- Strict mode enabled
+- No implicit any
+- Use interfaces for data structures
+- Use types for unions and intersections
+- Proper error handling with try-catch
+
+React/Next.js:
+- Use 'use client' directive for client components
+- Server components by default
+- Use App Router (not Pages Router)
+- Implement proper loading.tsx and error.tsx
+- Use Next.js Image component for images
+- Implement proper SEO with metadata
+
+Appwrite Integration:
+- Initialize client in lib/appwrite.ts
+- Use environment variables for configuration
+- Implement proper error handling for Appwrite operations
+- Use Appwrite Realtime with proper cleanup (unsubscribe)
+- Subscribe to specific document channels for efficiency
+
+State Management:
+- Use React hooks (useState, useEffect, useCallback, useMemo)
+- Custom hooks for complex logic (useAuth, useGame, useRealtime)
+- No global state library needed (use Appwrite Realtime)
+
+Styling:
+- Tailwind utility classes (no custom CSS unless necessary)
+- Shadcn UI components as base
+- Consistent color scheme: purple-600, blue-600, slate-700
+- Use clsx for conditional classes
+- Responsive breakpoints: sm, md, lg, xl
+
+Animations:
+- Use Framer Motion for all animations
+- Use AnimatePresence for exit animations
+- Implement layout animations for list changes
+- Use Aceternity UI for hero sections and special effects
+- Keep animations performant (use transform and opacity)
+
+Code Organization:
+- One component per file
+- Co-locate related components
+- Keep components small and focused (< 200 lines)
+- Extract reusable logic to hooks
+- Proper TypeScript imports (no barrel exports)
+
+Error Handling:
+- User-friendly error messages
+- Toast notifications for errors
+- Graceful degradation
+- Retry logic for failed operations
+- Loading states for async operations
+</coding_standards>
+
+<implementation_order>
+BUILD IN THIS SEQUENCE:
+
+PHASE 1: Foundation Setup
+1. Initialize Next.js project with TypeScript
+2. Install all dependencies (Appwrite, Framer Motion, Shadcn UI, etc.)
+3. Configure Tailwind CSS and Shadcn UI
+4. Create Dockerfile and docker-compose.yml
+5. Set up environment variables (.env.local, .env.example)
+6. Create project folder structure
+7. Configure next.config.js for standalone output
+8. Create TypeScript types (Room, Question, Player, LeaderboardEntry)
+
+PHASE 2: Appwrite Integration
+9. Create lib/appwrite.ts with client configuration
+10. Implement useAuth hook with login/signup/logout
+11. Implement useRealtime hook for WebSocket subscriptions
+12. Create auth components (LoginForm, SignupForm)
+13. Test Appwrite connection and authentication
+
+PHASE 3: Core UI Components
+14. Build landing page with Aceternity UI hero section
+15. Create Shadcn UI components (Button, Card, Input, Dialog, etc.)
+16. Build room components (RoomCard, CreateRoomDialog, JoinRoomDialog)
+17. Build game components (QuestionCard, Timer, PlayerList, Leaderboard)
+18. Implement Framer Motion animations for all components
+
+PHASE 4: Room Management
+19. Implement lobby page with room list and filters
+20. Create room with Appwrite Database
+21. Join room by code functionality
+22. Real-time room list updates with Realtime
+23. Host controls (start game, manage players)
+24. Ready-up system implementation
+
+PHASE 5: Game Logic
+25. Fetch/create questions for room
+26. Implement question display with timer
+27. Answer submission and validation
+28. Score calculation logic
+29. Question progression system
+30. End-game results and statistics
+
+PHASE 6: Real-Time Features
+31. Subscribe to room updates (players joining/leaving)
+32. Synchronize current question across all clients
+33. Real-time leaderboard updates
+34. Live player actions (answered, ready, etc.)
+35. Chat functionality (optional but recommended)
+
+PHASE 7: Polish & Optimization
+36. Implement all animations with Framer Motion
+37. Add loading skeletons for better UX
+38. Implement error boundaries
+39. Add toast notifications
+40. Optimize bundle size
+41. Add meta tags and SEO
+42. Test responsive design on all devices
+
+PHASE 8: Docker Deployment
+43. Build Docker image
+44. Test Docker container locally
+45. Optimize Dockerfile for production
+46. Create docker-compose.yml with health checks
+47. Document deployment process
+48. Test full deployment flow
+</implementation_order>
+
+<specific_requirements>
+CRITICAL IMPLEMENTATION DETAILS:
+
+Real-Time Synchronization:
+- Host starts game → updates room status to 'active' → all clients detect change
+- Display same question to all players at same time
+- When timer ends, auto-submit answers for players who haven't answered
+- Calculate scores server-side (in Appwrite Function) for security
+- Use optimistic updates for better UX
+
+Timer Implementation:
+- Use useEffect with setInterval (1000ms)
+- Display progress bar (Shadcn Progress component)
+- Pulse animation when < 5 seconds
+- Auto-submit when reaches 0
+- Sync timer start across all clients
+
+Score Calculation Formula:
+basePoints = 100
+timeBonus = Math.floor((timeRemaining / timeLimit) * 50)
+finalScore = correctAnswer ? (basePoints + timeBonus) : 0
+
+Question Progression:
+- Host controls progression OR automatic after all players answer
+- 3-second transition between questions
+- Show correct answer before next question
+- Update currentQuestionIndex in room document
+- All clients subscribe and react to index changes
+
+Room Code Generation:
+- 6 uppercase alphanumeric characters
+- Check uniqueness before creating room
+- Easy to read (exclude O, 0, I, 1)
+- Display prominently in room UI
+
+Animations to Include:
+- Question card: rotateY flip animation
+- Timer: scale pulse when urgent
+- Score: countUp animation with spring
+- Leaderboard: stagger animations for list items
+- Players: slide in from left on join, fade out on leave
+- Winner: confetti explosion with Aceternity UI
+- Page transitions: fade + slide
+
+Docker Best Practices:
+- Use .dockerignore to exclude node_modules, .git, .next
+- Multi-stage build to reduce final image size
+- Run as non-root user for security
+- Use COPY --chown for proper permissions
+- Include health check endpoint
+- Set NODE_ENV=production
+- Use standalone output for smaller bundle
+</specific_requirements>
+
+<instructions>
+WHAT I NEED YOU TO DO:
+
+1. Generate complete, production-ready code for all files mentioned in the project structure
+2. Follow the implementation order strictly
+3. Use proper TypeScript types throughout
+4. Implement all core features with real-time synchronization
+5. Create beautiful, animated UI with Framer Motion and Aceternity UI
+6. Ensure all Appwrite integrations work correctly
+7. Make the code modular, reusable, and maintainable
+8. Include proper error handling and loading states
+9. Create optimized Docker configuration
+10. Add helpful comments for complex logic
+
+DELIVERABLES:
+- All source code files organized by folder
+- Dockerfile and docker-compose.yml
+- Environment variable templates (.env.example)
+- TypeScript types and interfaces
+- Custom hooks (useAuth, useRealtime, useGame)
+- All React components with proper props
+- Appwrite configuration and helpers
+- README.md with setup instructions
+
+CODE STYLE:
+- Use functional components with hooks
+- Implement proper TypeScript typing
+- Use async/await (not .then())
+- Use optional chaining (?.) and nullish coalescing (??)
+- Keep lines under 100 characters when possible
+- Use descriptive variable names
+- Add JSDoc comments for complex functions
+
+START IMPLEMENTATION NOW:
+Generate the complete project starting with Phase 1, then proceed through all phases sequentially. For each file, provide the full code with proper imports, types, and implementation. Focus on creating a polished, professional application that works flawlessly with real-time multiplayer functionality.
+</instructions>
