@@ -2,8 +2,6 @@
 
 A modern, real-time multiplayer quiz game built with Next.js 14, Supabase, and Framer Motion. Challenge your friends in exciting quiz battles with live synchronization!
 
-> **🔄 Migration Notice**: This project has been migrated from Appwrite to Supabase. See [SUPABASE_MIGRATION_GUIDE.md](./SUPABASE_MIGRATION_GUIDE.md) for complete setup instructions.
-
 ## Features
 
 - **Real-Time Multiplayer**: Powered by Supabase Realtime for instant synchronization
@@ -24,6 +22,41 @@ A modern, real-time multiplayer quiz game built with Next.js 14, Supabase, and F
 - **Real-Time**: Supabase Realtime (WebSockets)
 - **Deployment**: Docker, Docker Compose
 
+## Quick Start (5 Minutes)
+
+1. **Clone & Install**
+
+   ```bash
+   git clone <repository-url>
+   cd quiz-game-platform
+   npm install
+   ```
+
+2. **Setup Supabase**
+
+   - Create account at [supabase.com](https://supabase.com)
+   - Create new project
+   - Run `supabase.sql` in SQL Editor
+   - Enable anonymous sign-ins in Authentication
+
+3. **Configure**
+
+   ```bash
+   cp .env.example .env.local
+   # Add your Supabase URL and anon key to .env.local
+   ```
+
+4. **Run**
+
+   ```bash
+   npm run dev
+   ```
+
+5. **Play!**
+   - Open http://localhost:3000
+   - Enter username and click "Play as Guest"
+   - Create or join a room
+
 ## Prerequisites
 
 - Node.js 20+
@@ -35,7 +68,7 @@ A modern, real-time multiplayer quiz game built with Next.js 14, Supabase, and F
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Pratham-Prog861/quiz-game-platform.git
 cd quiz-game-platform
 ```
 
@@ -46,8 +79,6 @@ npm install
 ```
 
 ### 3. Set Up Supabase
-
-**For detailed setup instructions, see [SUPABASE_MIGRATION_GUIDE.md](./SUPABASE_MIGRATION_GUIDE.md)**
 
 Quick steps:
 
@@ -114,7 +145,7 @@ docker-compose down
 
 ## Project Structure
 
-```
+```bash
 src/
 ├── app/
 │   ├── page.tsx                 # Landing page
@@ -157,25 +188,38 @@ src/
 
 ### Real-Time Synchronization
 
-- Players joining/leaving rooms
-- Question progression
-- Live score updates
-- Timer synchronization
+- Players joining/leaving rooms (instant updates)
+- Automatic question progression (3-second countdown)
+- Live score updates (immediate feedback)
+- Timer synchronization across all players
+- Room status changes broadcast to all players
 
 ### Room Management
 
 - Public and private rooms
 - 2-10 player capacity
-- Multiple quiz categories
-- Host controls
+- Multiple quiz categories (General, Science, History, Sports, Entertainment)
+- Host controls (start game, manage players)
+- Unique 6-character room codes
+- Auto-join feature for direct room links
+
+### Scoring & Gameplay
+
+- Base 100 points per correct answer
+- Time bonus up to 50 points (faster = more points)
+- Instant score calculation and display
+- Answer feedback (correct/wrong with toast notifications)
+- Automatic game end when all questions answered
+- Winner announcement with confetti effect
 
 ### Animations
 
-- Page transitions
-- Question card flips
-- Timer pulse effects
-- Score animations
-- Confetti for winners
+- Page transitions with Framer Motion
+- Question card flip animations
+- Timer pulse effects (urgent when < 5 seconds)
+- Score animations and updates
+- Confetti celebration for winners
+- Smooth countdown between questions
 
 ## Development
 
@@ -199,13 +243,41 @@ Edit `src/app/globals.css` to modify color schemes and themes.
 - Verify your project URL and anon key in `.env.local`
 - Check Supabase dashboard for API errors
 - Ensure RLS policies are set up correctly (run migration SQL)
+- **403 Forbidden errors**: Enable anonymous sign-ins in Supabase Authentication settings
 
 ### Real-Time Not Working
 
 - Check browser console for WebSocket errors
-- Verify Realtime is enabled for your tables (check migration SQL)
+- Verify Realtime is enabled for your tables (check supabase SQL)
 - Ensure `ALTER PUBLICATION` commands were executed
-- Check network firewall settings
+- Check Supabase Dashboard → Database → Replication to ensure tables are enabled
+
+### Players Not Showing Up
+
+- Make sure you ran the complete `supabase.sql` script
+- Check that RLS policies allow anonymous users (run `fix-rls-policies.sql` if needed)
+- Verify realtime is working with the test page
+- Check browser console for "Realtime subscription status" logs
+
+### Ready Button Not Working
+
+- Ensure you properly joined the room (don't just navigate to the URL)
+- Check that your player record exists in the database
+- Run `fix-rls-policies.sql` if you see permission errors
+
+### Questions Not Progressing
+
+- Only the host can trigger question progression
+- All players must answer before moving to next question
+- Check console for "Moving to next question" logs
+- Verify the host has proper permissions
+
+### Score Not Updating
+
+- Scores update immediately when you answer
+- Check console for "Submitting answer" logs with score calculation
+- Verify database updates are successful
+- Refresh the page if scores seem stuck
 
 ### Docker Build Fails
 
@@ -238,10 +310,6 @@ Contributions are welcome! Please follow these steps:
 4. Push to the branch
 5. Open a pull request
 
-## License
-
-MIT License - feel free to use this project for learning or commercial purposes.
-
 ## Support
 
 For issues and questions:
@@ -249,7 +317,17 @@ For issues and questions:
 - Open an issue on GitHub
 - Check [Supabase documentation](https://supabase.com/docs)
 - Review [Next.js documentation](https://nextjs.org/docs)
-- See [SUPABASE_MIGRATION_GUIDE.md](./SUPABASE_MIGRATION_GUIDE.md) for migration help
+
+## Roadmap
+
+- [ ] Add more question categories
+- [ ] Implement question difficulty levels
+- [ ] Add power-ups and special abilities
+- [ ] Create tournament mode
+- [ ] Add voice chat support
+- [ ] Mobile app version
+- [ ] Custom question creation
+- [ ] Team-based gameplay
 
 ## Acknowledgments
 
@@ -258,6 +336,12 @@ For issues and questions:
 - UI components from [Shadcn UI](https://ui.shadcn.com/)
 - Animations by [Framer Motion](https://www.framer.com/motion/)
 
+## Contributors
+
+Special thanks to all contributors who helped migrate and improve this project!
+
 ---
 
 Made with ❤️ for quiz enthusiasts everywhere!
+
+**Star ⭐ this repo if you found it helpful!**
